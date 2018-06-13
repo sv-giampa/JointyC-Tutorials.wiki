@@ -51,7 +51,7 @@ Now we can write the methods that will process our tokens.
 
 Start with the terminal tokens:
 ```
-public class HelloWorldInterpreter implements Interpreter{
+class HelloWorldInterpreter implements Interpreter{
         @TerminalToken(type="HelloWorld.hello")
 	private void hello() {
 		System.out.print("hello ");
@@ -73,7 +73,7 @@ To analyze the "hello" terminal token, we define a method with a name of our cho
 
 Now we define the semantics of the non-terminal tokens as follows:
 ```
-public class HelloWorldInterpreter implements Interpreter{
+class HelloWorldInterpreter implements Interpreter{
 	
 	//...semantics of terminal tokens precede...
 
@@ -97,10 +97,122 @@ public class HelloWorldInterpreter implements Interpreter{
 
 	//non empty "exclamation" node
 	@NonTerminalToken(ruleHead = "HelloWorld.exclamation", ruleProduction = {"$HelloWorld.exclamation"})
-	private void nonTerminalHello() {
+	private void nonEmptyExclamation() {
 		System.out.println("\nenthusiastic greeting :-D");
 	}
 }
+```
+We want print:
+1. a message when a greeting to the world is present;
+2. a message when a greeting to the world is not present;
+3. a message when the greeting to the world is enthusiastic (there is a "!");
+4. a message when the greeting to the world is not enthusiastic (there is not a "!");
+
+To achive the targets we define four methods that must be annotated with the @NonTerminalToken annotation.
+
+To detect if the greeting is present, we annotate the `nonEmptyHello` method specifying that the actual production must be non-empty, by using the special sequence "!#". If the greeting will be present, this method will be called by the semantyc analyzer of JointyC, printing the message "the world has been greeted :-D".
+
+If the greeting is not present during compilation, the semantic analyzer will call the `emptyHello` method, annotated specifying that the actual production must be null to call this method, by using the special symbol "#".
+
+The same logics are used for the non-terminal token "exclamation".
+
+## The compiler façade
+To get a final class that represent a finite compiler for the HelloWorld language, we can define a façade, that is a class which creates a StandardCompiler from the "HelloWorld.jdl" file and the `HelloWorldInterpreter` class. The façade will expose only a public constructor and a public method used to compile the source strings of the language:
+```
+package jointyc.tutorial.helloworld;
+
+import java.io.IOException;
+
+import jointyc.analysis.StandardCompiler;
+import jointyc.analysis.parser.exception.UnexpectedSymbolException;
+import jointyc.analysis.semantic.exception.SemanticException;
+import jointyc.jdlc.JdlCompiler;
+
+public class HelloWorldCompiler {
+	
+	private StandardCompiler compiler;
+	
+	public HelloWorldCompiler() {
+		JdlCompiler jdl = new JdlCompiler();
+		
+		try {
+			compiler = jdl.compileResource("HelloWorld.jdl", new HelloWorldInterpreter());
+			return;
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (UnexpectedSymbolException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (SemanticException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		System.exit(-1);
+	}
+	
+	public void compile(String source) throws UnexpectedSymbolException, SemanticException {
+		compiler.compile(source);
+	}
+}
+```
+The constructor instantiate a JdlCompiler object, uses it to create the compiler, passing the *.jdl file resource path and an instance of the interpreter, then forget the JdlCompiler. The resulting StandardCompiler is saved as an instance variable that is accessed by the `compile(String)` method to compile the source strings.
+
+## Conclusions
+Now we can write a main method that instantiates a HelloWorldCompiler object and uses it:
+```
+public static void main(String[] args) {
+		HelloWorldCompiler compiler = new HelloWorldCompiler();
+		
+		try {
+			System.out.println("test #1 - \"hello    world   !\"");
+			System.out.print("greeting: ");
+			compiler.compile("hello world   !");
+			
+			System.out.println();
+			System.out.println("test #2 - \"hello world\"");
+			System.out.print("greeting: ");
+			compiler.compile("hello world");
+			
+			System.out.println();
+			System.out.println("test #3 - \"\"");
+			System.out.print("greeting: ");
+			compiler.compile("");
+			
+			System.out.println();
+			System.out.println("test #4 - \"    wow\"");
+			System.out.print("greeting: ");
+			compiler.compile("    wow");		//must throw an UnexpectedSymbolException
+		} catch (UnexpectedSymbolException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (SemanticException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+```
+where its output is:
+```
+test #1 - "hello    world   !"
+greeting: hello world!
+enthusiastic greeting :-D
+the world has been greeted :-D
+
+test #2 - "hello world"
+greeting: hello world
+greeting not enthusiastic :-(
+the world has been greeted :-D
+
+test #3 - ""
+greeting: no greeting to the world :-(
+
+test #4 - "    wow"
+greeting: UnexpectedSymbolException [expected: ['hello']; found: "w"; line: 1; column: 5; position: 4]
+	at jointyc.analysis.parser.StandardParser.parse(StandardParser.java:337)
+	at jointyc.analysis.StandardCompiler.compile(StandardCompiler.java:57)
+	at jointyc.tutorial.helloworld.HelloWorldCompiler.compile(HelloWorldCompiler.java:51)
+	at jointyc.tutorial.helloworld.HelloWorldCompiler.main(HelloWorldCompiler.java:75)
 ```
 
 ...TO COMPLETE...
