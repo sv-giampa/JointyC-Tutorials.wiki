@@ -159,7 +159,7 @@ public class HelloWorldCompiler {
 The constructor instantiate a JdlCompiler object, uses it to create the compiler, passing the *.jdl file resource path and an instance of the interpreter, then forget the JdlCompiler. The resulting StandardCompiler is saved as an instance variable that is accessed by the `compile(String)` method to compile the source strings.
 
 ## Conclusions
-Now we can write a main method that instantiates a HelloWorldCompiler object and uses it:
+Now we can write a `main()` method that instantiates a HelloWorldCompiler object and uses it:
 ```
 public static void main(String[] args) {
 		HelloWorldCompiler compiler = new HelloWorldCompiler();
@@ -214,5 +214,17 @@ greeting: UnexpectedSymbolException [expected: ['hello']; found: "w"; line: 1; c
 	at jointyc.tutorial.helloworld.HelloWorldCompiler.compile(HelloWorldCompiler.java:51)
 	at jointyc.tutorial.helloworld.HelloWorldCompiler.main(HelloWorldCompiler.java:75)
 ```
+
+Note the order of the messages that are printed during semantic analysis.
+For example for test #1 we have:
+1) the `main()` method prints "test #1 - \"hello    world   !\"\ngreeting: ";
+then the interpreter prints:
+2) "hello ", (`hello()` method has been executed);
+3) "world", (`world()` method has been executed);
+4) "!", (`exclamation()` method has been executed);
+5) "\nenthusiastic greeting :-D", (`nonEmptyExclamation()` method has been executed);
+6) "the world has been greeted :-D", (`nonEmptyHello()` method has been executed);
+
+Finally, see the test #4. The parser detects that the source string is not valid for the specified grammar, then it reports an unexpected symbol, providing the unexpected symbol itself, the list of the possible expected symbols, the position of the error as a couple (line, column) and the position as character index. Obviusly all these details can be accessed through the object of type UnexpectedSymbolException caught by the user of the HelloWorldCompiler class, that in this case is a `main()` method.
 
 ...TO COMPLETE...
