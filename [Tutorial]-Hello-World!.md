@@ -5,11 +5,11 @@ The target is to become more familiar with the basic functionalities of the libr
 
 ## Language definition
 The language that we are going to define, is very simple. It is composed only by three types of string :
-1. The empty string;
-2. The string "hello world";
-3. The string "hello world!";
+1. The only-spaces strings and the empty string;
+2. The strings "hello world", with or without spaces before and after each token;
+3. The strings "hello world!", with or without spaces before and after each token;
 
-Between the tokens any amount of spaces can be inserted, also before the "hello" token or after the "!" token.
+Note: the strings "&nbsp;&nbsp;&nbsp;helloworld" and "helloworld&nbsp;&nbsp;&nbsp;!&nbsp;&nbsp;&nbsp;" must be valid.
 
 Let's go define the language. We can create our new project and then create the "HelloWorld.jdl" file into the "jointyc.tutorial.helloworld" Java package.
 First of all, we indicate the name of the language:
