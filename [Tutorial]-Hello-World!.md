@@ -218,6 +218,7 @@ greeting: UnexpectedSymbolException [expected: ['hello']; found: "w"; line: 1; c
 Note the order of the messages that are printed during semantic analysis.
 For example for test #1 we have:
 1) the `main()` method prints "test #1 - \"hello    world   !\"\ngreeting: ";
+
 then the interpreter prints:
 2) "hello ", (`hello()` method has been executed);
 3) "world", (`world()` method has been executed);
