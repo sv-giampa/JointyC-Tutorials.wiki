@@ -220,6 +220,7 @@ For example for test #1 we have:
 1) the `main()` method prints "test #1 - \"hello    world   !\"\ngreeting: ";
 
 then the interpreter prints:
+
 2) "hello ", (`hello()` method has been executed);
 3) "world", (`world()` method has been executed);
 4) "!", (`exclamation()` method has been executed);
